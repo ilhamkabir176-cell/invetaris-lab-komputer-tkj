@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Inventaris Lab dan Nilai Siswa</title>
+<style>
+:root{--bg:#f4f8fc;--grid:#dce6f0;--ink:#16263d;--mute:#4c5f78;--card:#fff;--blue:#2756c5;--ok:#17806a;--bad:#b3261e;--warn:#9a6200;--okbg:#dff3ec;--badbg:#fbe4e2;--warnbg:#fdf0d5;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0e1622;--grid:#1a2738;--ink:#e8eef7;--mute:#9db0c8;--card:#152133;--blue:#7ea3ff;--ok:#4cc9a8;--bad:#ff8f86;--warn:#e8b25a;--okbg:#14382f;--badbg:#401d1a;--warnbg:#3b2d10;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0e1622;--grid:#1a2738;--ink:#e8eef7;--mute:#9db0c8;--card:#152133;--blue:#7ea3ff;--ok:#4cc9a8;--bad:#ff8f86;--warn:#e8b25a;--okbg:#14382f;--badbg:#401d1a;--warnbg:#3b2d10;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*,*::before,*::after{box-sizing:border-box}
+body{margin:0;background-color:var(--bg);background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:28px 28px;color:var(--ink);font:400 16px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+main{max-width:980px;margin:0 auto;padding:24px 16px 48px}
+h1{font-size:clamp(1.6rem,6vw,2.4rem);line-height:1.15;margin:0 0 4px;letter-spacing:-.02em}
+h2{font-size:1.15rem;margin:0 0 12px}
+.sub{color:var(--mute);margin:0 0 18px}
+.tabs{display:flex;gap:8px;margin-bottom:18px;flex-wrap:wrap}
+.tab{font:inherit;font-weight:500;padding:10px 16px;border:1.5px solid var(--ink);background:var(--card);color:var(--ink);border-radius:4px;cursor:pointer}
+.tab[aria-selected="true"]{background:var(--ink);color:var(--bg)}
+.card{background:var(--card);border:1.5px solid var(--ink);padding:16px;margin-bottom:18px}
+form{display:grid;gap:12px;grid-template-columns:1fr}
+@media(min-width:640px){form{grid-template-columns:repeat(3,1fr)}.full{grid-column:1/-1}}
+label{display:block;font-weight:500;margin-bottom:4px;font-size:.95rem}
+input,select{width:100%;font:inherit;padding:9px 10px;border:1.5px solid var(--ink);background:var(--card);color:var(--ink);border-radius:4px}
+input:focus-visible,select:focus-visible,button:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+button{font:inherit;font-weight:500;cursor:pointer;border-radius:4px;padding:9px 16px;border:1.5px solid var(--ink)}
+.primary{background:var(--ink);color:var(--bg)}
+.plain{background:transparent;color:var(--ink)}
+.sm{padding:3px 10px;font-size:.88rem;margin-right:4px}
+.err{color:var(--bad);font-size:.9rem;min-height:1.3em;margin:0}
+.stats{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-bottom:14px}
+@media(min-width:640px){.stats{grid-template-columns:repeat(4,1fr)}}
+.stats.s3{grid-template-columns:repeat(3,1fr)}
+.stat{border:1.5px solid var(--ink);padding:8px 12px;background:var(--card)}
+.stat b{display:block;font-size:1.4rem;line-height:1.2}
+.stat span{color:var(--mute);font-size:.85rem}
+.bar{display:flex;gap:12px;align-items:end;justify-content:space-between;flex-wrap:wrap;margin-bottom:12px}
+.bar>div{min-width:150px;flex:1}
+.wrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;min-width:640px}
+th,td{text-align:left;padding:9px 8px;border-bottom:1px solid var(--grid);vertical-align:middle}
+th{border-bottom:1.5px solid var(--ink);font-weight:500;white-space:nowrap}
+td.n{font-variant-numeric:tabular-nums;font-weight:500}
+.tag{display:inline-block;padding:2px 10px;border-radius:99px;font-size:.85rem;font-weight:500;white-space:nowrap}
+.baik,.lulus{background:var(--okbg);color:var(--ok)}
+.ringan{background:var(--warnbg);color:var(--warn)}
+.berat,.remedial{background:var(--badbg);color:var(--bad)}
+.kosong{color:var(--mute);text-align:center;padding:22px 8px}
+</style>
+</head>
+<body>
+<main>
+<h1>Inventaris lab dan nilai siswa</h1>
+<p class="sub">Data tersimpan otomatis di browser perangkat ini.</p>
+<div class="tabs" role="tablist">
+<button class="tab" id="tabInv" role="tab" aria-selected="true" type="button">Inventaris lab komputer</button>
+<button class="tab" id="tabNil" role="tab" aria-selected="false" type="button">Nilai siswa</button>
+</div>
+
+<section id="secInv">
+<div class="card">
+<h2 id="judulInv">Tambah barang</h2>
+<form id="fInv" novalidate>
+<div><label for="iKode">Kode barang</label><input id="iKode" type="text" autocomplete="off" placeholder="PC-001"></div>
+<div><label for="iNama">Nama barang</label><input id="iNama" type="text" autocomplete="off" placeholder="Komputer Lab"></div>
+<div><label for="iKat">Kategori</label><select id="iKat"></select></div>
+<div><label for="iMerek">Merek / spesifikasi</label><input id="iMerek" type="text" autocomplete="off" placeholder="Asus, Core i5, 8 GB"></div>
+<div><label for="iJml">Jumlah</label><input id="iJml" type="number" min="1" inputmode="numeric" placeholder="20"></div>
+<div><label for="iKon">Kondisi</label><select id="iKon"></select></div>
+<div><label for="iLok">Lokasi</label><input id="iLok" type="text" autocomplete="off" placeholder="Lab 1"></div>
+<p class="err full" id="errInv" role="alert"></p>
+<div class="full"><button class="primary" id="btnInv" type="submit">Simpan barang</button> <button class="plain" id="batalInv" type="button" hidden>Batal ubah</button></div>
+</form>
+</div>
+<div class="card">
+<div class="stats">
+<div class="stat"><b id="aJenis">0</b><span>Jenis barang</span></div>
+<div class="stat"><b id="aTotal">0</b><span>Total unit</span></div>
+<div class="stat"><b id="aBaik">0</b><span>Unit kondisi baik</span></div>
+<div class="stat"><b id="aRusak">0</b><span>Unit rusak</span></div>
+</div>
+<div class="bar"><h2 style="margin:0">Daftar inventaris</h2><div><label for="cari">Cari kode, nama, atau kategori</label><input id="cari" type="search" placeholder="Ketik kata kunci"></div></div>
+<div class="wrap"><table>
+<thead><tr><th>Kode</th><th>Nama</th><th>Kategori</th><th>Merek</th><th>Jml</th><th>Kondisi</th><th>Lokasi</th><th>Masuk</th><th>Aksi</th></tr></thead>
+<tbody id="tbInv"></tbody></table></div>
+</div>
+</section>
+
+<section id="secNil" hidden>
+<div class="card">
+<h2>Tambah nilai siswa</h2>
+<form id="fNil" novalidate>
+<div><label for="nNama">Nama siswa</label><input id="nNama" type="text" autocomplete="off" placeholder="Andi Saputra"></div>
+<div><label for="nKelas">Kelas</label><input id="nKelas" type="text" autocomplete="off" placeholder="X-1"></div>
+<div><label for="nNilai">Nilai (0–100)</label><input id="nNilai" type="number" min="0" max="100" inputmode="numeric" placeholder="75"></div>
+<p class="err full" id="errNil" role="alert"></p>
+<div class="full"><button class="primary" type="submit">Simpan data</button></div>
+</form>
+</div>
+<div class="card">
+<div class="bar"><h2 style="margin:0">Daftar nilai</h2><div><label for="fKelas">Tampilkan kelas</label><select id="fKelas"></select></div></div>
+<div class="stats s3">
+<div class="stat"><b id="sJ">0</b><span>Jumlah siswa</span></div>
+<div class="stat"><b id="sR">0</b><span>Rata-rata</span></div>
+<div class="stat"><b id="sT">0</b><span>Tertinggi</span></div>
+</div>
+<div class="wrap"><table style="min-width:520px">
+<thead><tr><th>No</th><th>Nama</th><th>Kelas</th><th>Nilai</th><th>Keterangan</th><th>Aksi</th></tr></thead>
+<tbody id="tbNil"></tbody></table></div>
+</div>
+</section>
+</main>
+
+<script>
+(function(){
+var KATEGORI=['Komputer','Monitor','Keyboard','Mouse','Jaringan','Lainnya'];
+var KONDISI=['Baik','Rusak ringan','Rusak berat'];
+var KLS={'Baik':'baik','Rusak ringan':'ringan','Rusak berat':'berat'};
+
+function muat(k){try{var r=localStorage.getItem(k);return r?(JSON.parse(r)||[]):[]}catch(e){return[]}}
+function simpan(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
+function $(id){return document.getElementById(id)}
+function td(teks,cls){var t=document.createElement('td');if(cls)t.className=cls;t.textContent=teks;return t}
+function tagTd(teks,cls){var t=document.createElement('td'),s=document.createElement('span');s.className='tag '+cls;s.textContent=teks;t.appendChild(s);return t}
+function btn(teks,fn,label){var b=document.createElement('button');b.type='button';b.className='plain sm';b.textContent=teks;b.setAttribute('aria-label',label);b.addEventListener('click',fn);return b}
+function isiOpsi(sel,arr){arr.forEach(function(x){var o=document.createElement('option');o.value=x;o.textContent=x;sel.appendChild(o)})}
+function tanggal(){var d=new Date(),p=function(n){return n<10?'0'+n:''+n};return d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate())}
+function kosong(tb,kol,teks){var tr=document.createElement('tr'),t=document.createElement('td');t.colSpan=kol;t.className='kosong';t.textContent=teks;tr.appendChild(t);tb.appendChild(tr)}
+
+/* ===== Tab ===== */
+function tampilTab(inv){
+$('secInv').hidden=!inv;$('secNil').hidden=inv;
+$('tabInv').setAttribute('aria-selected',inv?'true':'false');
+$('tabNil').setAttribute('aria-selected',inv?'false':'true');
+}
+$('tabInv').addEventListener('click',function(){tampilTab(true)});
+$('tabNil').addEventListener('click',function(){tampilTab(false)});
+
+/* ===== Inventaris ===== */
+var inv=muat('inv-lab'),editKode=null;
+isiOpsi($('iKat'),KATEGORI);isiOpsi($('iKon'),KONDISI);
+
+function resetFormInv(){
+$('fInv').reset();editKode=null;$('errInv').textContent='';
+$('judulInv').textContent='Tambah barang';$('btnInv').textContent='Simpan barang';
+$('batalInv').hidden=true;$('iKode').disabled=false;
+}
+function ubahInv(b){
+editKode=b.kode;
+$('iKode').value=b.kode;$('iKode').disabled=true;$('iNama').value=b.nama;$('iKat').value=b.kategori;
+$('iMerek').value=b.merek;$('iJml').value=b.jumlah;$('iKon').value=b.kondisi;$('iLok').value=b.lokasi;
+$('judulInv').textContent='Ubah barang '+b.kode;$('btnInv').textContent='Simpan perubahan';
+$('batalInv').hidden=false;$('iNama').focus();window.scrollTo(0,0);
+}
+function tampilInv(){
+var q=$('cari').value.trim().toLowerCase();
+var list=inv.filter(function(b){return !q||b.kode.toLowerCase().indexOf(q)>=0||b.nama.toLowerCase().indexOf(q)>=0||b.kategori.toLowerCase().indexOf(q)>=0});
+var tb=$('tbInv');tb.textContent='';
+if(!list.length){kosong(tb,9,inv.length?'Barang tidak ditemukan.':'Belum ada data. Isi formulir di atas untuk menambah barang.')}
+list.forEach(function(b){
+var tr=document.createElement('tr');
+tr.appendChild(td(b.kode,'n'));tr.appendChild(td(b.nama));tr.appendChild(td(b.kategori));tr.appendChild(td(b.merek));
+tr.appendChild(td(String(b.jumlah),'n'));tr.appendChild(tagTd(b.kondisi,KLS[b.kondisi]));
+tr.appendChild(td(b.lokasi));tr.appendChild(td(b.tgl));
+var a=document.createElement('td');
+a.appendChild(btn('Ubah',function(){ubahInv(b)},'Ubah '+b.nama));
+a.appendChild(btn('Hapus',function(){
+if(confirm('Hapus '+b.nama+'?')){inv.splice(inv.indexOf(b),1);simpan('inv-lab',inv);if(editKode===b.kode)resetFormInv();tampilInv()}
+},'Hapus '+b.nama));
+tr.appendChild(a);tb.appendChild(tr);
+});
+var total=0,baik=0,rusak=0;
+inv.forEach(function(b){total+=b.jumlah;if(b.kondisi==='Baik')baik+=b.jumlah;else rusak+=b.jumlah});
+$('aJenis').textContent=inv.length;$('aTotal').textContent=total;$('aBaik').textContent=baik;$('aRusak').textContent=rusak;
+}
+$('fInv').addEventListener('submit',function(e){
+e.preventDefault();
+var kode=$('iKode').value.trim().toUpperCase(),nama=$('iNama').value.trim(),merek=$('iMerek').value.trim(),lok=$('iLok').value.trim();
+var jt=$('iJml').value.trim(),jml=Number(jt),err=$('errInv');
+if(!kode){err.textContent='Kode barang wajib diisi.';return}
+if(!nama){err.textContent='Nama barang wajib diisi.';return}
+if(!merek){err.textContent='Merek atau spesifikasi wajib diisi.';return}
+if(jt===''||isNaN(jml)||jml<1||Math.floor(jml)!==jml){err.textContent='Jumlah harus angka bulat minimal 1.';return}
+if(!lok){err.textContent='Lokasi wajib diisi.';return}
+var ada=inv.filter(function(b){return b.kode===kode})[0];
+if(editKode){
+ada.nama=nama;ada.kategori=$('iKat').value;ada.merek=merek;ada.jumlah=jml;ada.kondisi=$('iKon').value;ada.lokasi=lok;
+}else{
+if(ada){err.textContent='Kode sudah dipakai barang lain.';return}
+inv.push({kode:kode,nama:nama,kategori:$('iKat').value,merek:merek,jumlah:jml,kondisi:$('iKon').value,lokasi:lok,tgl:tanggal()});
+}
+simpan('inv-lab',inv);resetFormInv();tampilInv();
+});
+$('batalInv').addEventListener('click',resetFormInv);
+$('cari').addEventListener('input',tampilInv);
+
+/* ===== Nilai siswa ===== */
+var nil=muat('nilai-siswa');
+function isiFilter(){
+var cur=$('fKelas').value||'Semua',ks=['Semua'];
+nil.forEach(function(d){if(ks.indexOf(d.kelas)<0)ks.push(d.kelas)});
+$('fKelas').textContent='';isiOpsi($('fKelas'),ks);
+$('fKelas').value=ks.indexOf(cur)>=0?cur:'Semua';
+}
+function tampilNil(){
+isiFilter();
+var k=$('fKelas').value;
+var list=nil.filter(function(d){return k==='Semua'||d.kelas===k});
+var tb=$('tbNil');tb.textContent='';
+if(!list.length){kosong(tb,6,'Belum ada data. Isi formulir di atas untuk menambah nilai siswa.')}
+list.forEach(function(d,i){
+var tr=document.createElement('tr');
+tr.appendChild(td(String(i+1)));tr.appendChild(td(d.nama));tr.appendChild(td(d.kelas));tr.appendChild(td(String(d.nilai),'n'));
+var lulus=d.nilai>=60;
+tr.appendChild(tagTd(lulus?'Lulus':'Remedial',lulus?'lulus':'remedial'));
+var a=document.createElement('td');
+a.appendChild(btn('Hapus',function(){nil.splice(nil.indexOf(d),1);simpan('nilai-siswa',nil);tampilNil()},'Hapus '+d.nama));
+tr.appendChild(a);tb.appendChild(tr);
+});
+var total=list.reduce(function(s,d){return s+d.nilai},0);
+$('sJ').textContent=list.length;
+$('sR').textContent=list.length?(total/list.length).toFixed(1):'0';
+$('sT').textContent=list.length?Math.max.apply(null,list.map(function(d){return d.nilai})):'0';
+}
+$('fNil').addEventListener('submit',function(e){
+e.preventDefault();
+var nama=$('nNama').value.trim(),kelas=$('nKelas').value.trim().toUpperCase(),tn=$('nNilai').value.trim(),nilai=Number(tn),err=$('errNil');
+if(!nama){err.textContent='Nama siswa wajib diisi.';return}
+if(!kelas){err.textContent='Kelas wajib diisi.';return}
+if(tn===''||isNaN(nilai)||nilai<0||nilai>100){err.textContent='Nilai harus berupa angka 0 sampai 100.';return}
+err.textContent='';
+nil.push({nama:nama,kelas:kelas,nilai:Math.round(nilai*100)/100});
+simpan('nilai-siswa',nil);$('fNil').reset();$('nNama').focus();tampilNil();
+});
+$('fKelas').addEventListener('change',tampilNil);
+
+tampilInv();tampilNil();
+})();
+</script>
+</body>
+</html>
